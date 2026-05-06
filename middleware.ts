@@ -1,6 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+const PROTECTED = ['/generate', '/player', '/history']
+
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
@@ -26,7 +28,27 @@ export async function middleware(request: NextRequest) {
   )
 
   // Refreshes the session cookie — do not remove or move this call
-  await supabase.auth.getUser()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  const { pathname } = request.nextUrl
+  const isProtected = PROTECTED.some(route => pathname.startsWith(route))
+
+  if (!user && isProtected) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/auth'
+    url.search = ''
+    url.searchParams.set('next', pathname)
+    return NextResponse.redirect(url)
+  }
+
+  if (user && pathname === '/auth') {
+    const next = request.nextUrl.searchParams.get('next') ?? '/generate'
+    const safeNext = next.startsWith('/') ? next : '/generate'
+    const url = request.nextUrl.clone()
+    url.pathname = safeNext
+    url.search = ''
+    return NextResponse.redirect(url)
+  }
 
   return supabaseResponse
 }

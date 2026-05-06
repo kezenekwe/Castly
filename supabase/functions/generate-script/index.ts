@@ -38,6 +38,19 @@ Deno.serve(async (req) => {
     return errorResponse('Unauthorized', 401)
   }
 
+  // Enforce episode limit server-side
+  const supabaseAdmin = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+  )
+  const { count } = await supabaseAdmin
+    .from('episodes')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id)
+  if ((count ?? 0) >= 5) {
+    return errorResponse('Free episode limit reached', 429)
+  }
+
   // Validate request body
   let topic: string
   let duration: number
@@ -61,7 +74,8 @@ Deno.serve(async (req) => {
 Requirements:
 - Feel like a REAL conversation — natural agreements, "right", "exactly", "wait—", "hm"
 - Cover the topic thoroughly: background, key concepts, multiple perspectives, counterarguments, implications
-- Include a proper intro (hosts introduce the topic) and outro (wrap up with takeaways)
+- Start immediately with the topic — no show name, no "welcome to", no "I'm your host" preamble
+- End with a brief natural wrap-up and takeaways
 - Approximately ${exchanges} exchanges totaling ~${words} words
 
 CRITICAL: Respond ONLY with a valid JSON array. No markdown. No backticks. No explanation before or after.
