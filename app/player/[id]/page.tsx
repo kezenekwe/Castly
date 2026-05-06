@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import AudioPlayer from '@/components/AudioPlayer'
+import SignOutButton from '@/components/SignOutButton'
 
 type ScriptLine = { speaker: string; text: string }
 
@@ -62,6 +63,10 @@ export default async function PlayerPage({
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="mt-16 pt-6 border-t border-white/5">
+          <SignOutButton />
         </div>
       </div>
     </main>

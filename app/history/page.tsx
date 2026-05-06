@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import EpisodeCard from '@/components/EpisodeCard'
+import SignOutButton from '@/components/SignOutButton'
 
 export default async function HistoryPage() {
   const supabase = await createClient()
@@ -54,6 +55,10 @@ export default async function HistoryPage() {
             </Link>
           </div>
         )}
+
+        <div className="mt-16 pt-6 border-t border-white/5">
+          <SignOutButton />
+        </div>
       </div>
     </main>
   )

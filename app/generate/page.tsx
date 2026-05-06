@@ -3,11 +3,11 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { signOut } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/client'
 import TopicInput from '@/components/TopicInput'
 import DurationPicker from '@/components/DurationPicker'
 import GenerationProgress from '@/components/GenerationProgress'
+import SignOutButton from '@/components/SignOutButton'
 
 const EPISODE_LIMIT = 5
 
@@ -129,9 +129,14 @@ export default function GeneratePage() {
   return (
     <main className="min-h-screen bg-[#080c12] text-white">
       <div className="max-w-2xl mx-auto px-4 py-12">
-        <div className="mb-10">
-          <h1 className="text-2xl font-semibold">Castly</h1>
-          <p className="text-gray-500 text-sm mt-1">Generate a podcast on any topic</p>
+        <div className="flex items-center justify-between mb-10">
+          <div>
+            <h1 className="text-2xl font-semibold">Castly</h1>
+            <p className="text-gray-500 text-sm mt-1">Generate a podcast on any topic</p>
+          </div>
+          <Link href="/history" className="text-sm text-gray-400 hover:text-white transition-colors">
+            Your episodes
+          </Link>
         </div>
 
         <div className="flex flex-col gap-6">
@@ -168,12 +173,7 @@ export default function GeneratePage() {
         )}
 
         <div className="mt-16 pt-6 border-t border-white/5">
-          <button
-            onClick={async () => { await signOut(); router.push('/auth'); router.refresh() }}
-            className="text-xs text-gray-600 hover:text-gray-400 transition-colors"
-          >
-            Sign out
-          </button>
+          <SignOutButton />
         </div>
       </div>
     </main>
